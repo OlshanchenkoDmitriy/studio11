@@ -24,12 +24,13 @@ export default function EditorPage() {
 
   useEffect(() => {
     if (notes.length > 0 && !activeNoteId) {
+      // Find the most recently modified note and set it as active
       setActiveNoteId(notes.sort((a,b) => b.lastModified - a.lastModified)[0].id);
     } else if (notes.length === 0) {
       setActiveNoteId(null);
     }
   }, [notes, activeNoteId]);
-  
+
   useEffect(() => {
     const currentNote = notes.find(note => note.id === activeNoteId);
     setEditorContent(currentNote?.content || '');
@@ -37,18 +38,22 @@ export default function EditorPage() {
 
   useEffect(() => {
     const handler = setTimeout(() => {
+        // Only update if there's an active note and the content has actually changed
         const currentNote = notes.find(note => note.id === activeNoteId);
         if (currentNote && editorContent !== currentNote.content) {
-            const updatedNotes = notes.map(note =>
-              note.id === activeNoteId
-                ? { ...note, content: editorContent, lastModified: Date.now() }
-                : note
+            setNotes(prevNotes => 
+              prevNotes.map(note =>
+                note.id === activeNoteId
+                  ? { ...note, content: editorContent, title: note.title || 'Новая заметка', lastModified: Date.now() }
+                  : note
+              )
             );
-            setNotes(updatedNotes);
         }
     }, 500);
 
     return () => clearTimeout(handler);
+  // This useEffect should ONLY depend on the content being edited and the active note ID.
+  // notes and setNotes were causing the infinite loop.
   }, [editorContent, activeNoteId]);
 
 
@@ -59,14 +64,16 @@ export default function EditorPage() {
       content: '',
       lastModified: Date.now()
     };
-    setNotes([newNote, ...notes]);
+    setNotes(prevNotes => [newNote, ...prevNotes]);
     setActiveNoteId(newNote.id);
   };
 
   const deleteNote = (noteId: string) => {
     setNotes(notes.filter(note => note.id !== noteId));
     if (activeNoteId === noteId) {
-      setActiveNoteId(notes.length > 1 ? notes.filter(note => note.id !== noteId)[0].id : null);
+      const remainingNotes = notes.filter(note => note.id !== noteId);
+      const newActiveNote = remainingNotes.sort((a,b) => b.lastModified - a.lastModified)[0];
+      setActiveNoteId(newActiveNote ? newActiveNote.id : null);
     }
   };
 
@@ -99,7 +106,7 @@ export default function EditorPage() {
         {activeNote ? (
           <>
             <header className="p-4 border-b flex items-center justify-between gap-4">
-              <input 
+              <input
                 value={activeNote.title}
                 onChange={(e) => setNotes(notes.map(n => n.id === activeNoteId ? {...n, title: e.target.value, lastModified: Date.now()} : n))}
                 className="text-2xl font-bold bg-transparent outline-none w-full"
@@ -120,11 +127,11 @@ export default function EditorPage() {
             </div>
             <footer className="p-4 border-t flex items-center gap-4">
                 <FontSize />
-                <Slider 
-                    defaultValue={[16]} 
-                    max={32} 
-                    min={12} 
-                    step={1} 
+                <Slider
+                    defaultValue={[16]}
+                    max={32}
+                    min={12}
+                    step={1}
                     onValueChange={(value) => setFontSize(value[0])}
                     className="w-48"
                 />
