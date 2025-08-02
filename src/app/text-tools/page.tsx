@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,11 +10,20 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { Copy, Trash2, CaseUpper, CaseLower, CaseSensitive, Pilcrow, Eraser, Search, Replace, Smile, Hash, X } from 'lucide-react';
 
-export default function TextToolsPage() {
-  const [text, setText] = useState('');
+function TextToolsComponent() {
+  const searchParams = useSearchParams();
+  const initialText = searchParams.get('text') || '';
+  const [text, setText] = useState(decodeURIComponent(initialText));
   const [findText, setFindText] = useState('');
   const [replaceText, setReplaceText] = useState('');
   const { toast } = useToast();
+
+  useEffect(() => {
+    const textFromParams = searchParams.get('text');
+    if (textFromParams) {
+      setText(decodeURIComponent(textFromParams));
+    }
+  }, [searchParams]);
 
   const stats = useMemo(() => {
     const characters = text.length;
@@ -41,8 +51,6 @@ export default function TextToolsPage() {
   };
 
   const removeChar = (char: string) => {
-    // Use a regex with the 'g' flag to replace all occurrences.
-    // We need to escape special regex characters.
     const escapedChar = char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(escapedChar, 'g');
     setText(prev => prev.replace(regex, ''));
@@ -57,7 +65,6 @@ export default function TextToolsPage() {
     { label: "Цифры", action: () => setText(text.replace(/[0-9]/g, '')), icon: Hash },
     { label: "Эмодзи", action: () => setText(text.replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g, '')), icon: Smile }
   ];
-
 
   return (
     <div className="container mx-auto grid gap-8">
@@ -142,5 +149,13 @@ export default function TextToolsPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function TextToolsPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <TextToolsComponent />
+    </Suspense>
   );
 }

@@ -1,23 +1,29 @@
+
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Mic, MicOff, Copy, Save, Loader } from 'lucide-react';
+import { Mic, MicOff, Copy, Save, Loader, Send, FileText } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
-import { LOCAL_STORAGE_HISTORY_KEY } from '@/lib/constants';
+import { LOCAL_STORAGE_HISTORY_KEY, LOCAL_STORAGE_NOTES_KEY } from '@/lib/constants';
 import { speechToText } from '@/ai/flows/speech-to-text';
 
 type HistoryItem = { content: string; date: string };
+type Note = { id: string; title: string; content: string; lastModified: number };
 
 export default function VoiceInputPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [history, setHistory] = useLocalStorage<HistoryItem[]>(LOCAL_STORAGE_HISTORY_KEY, []);
+  const [, setNotes] = useLocalStorage<Note[]>(LOCAL_STORAGE_NOTES_KEY, []);
   const { toast } = useToast();
+  const router = useRouter();
+
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -91,10 +97,29 @@ export default function VoiceInputPage() {
         content: transcript.trim(),
         date: new Date().toISOString()
       };
-      setHistory([newItem, ...history]);
+      setHistory(prevHistory => [newItem, ...prevHistory]);
       toast({ title: "Сохранено в историю" });
     }
-  }, [transcript, history, setHistory, toast]);
+  }, [transcript, setHistory, toast]);
+
+  const handleSendToEditor = useCallback(() => {
+    if (!transcript.trim()) return;
+    const newNote: Note = {
+      id: crypto.randomUUID(),
+      title: transcript.substring(0, 30) || 'Новая заметка',
+      content: transcript,
+      lastModified: Date.now()
+    };
+    setNotes(prevNotes => [newNote, ...prevNotes]);
+    router.push(`/editor?noteId=${newNote.id}`);
+
+  }, [transcript, setNotes, router]);
+
+  const handleSendToTools = useCallback(() => {
+     if (!transcript.trim()) return;
+     const encodedText = encodeURIComponent(transcript);
+     router.push(`/text-tools?text=${encodedText}`);
+  }, [transcript, router]);
 
   return (
     <div className="container mx-auto grid gap-8">
@@ -129,6 +154,8 @@ export default function VoiceInputPage() {
           <div className="flex flex-wrap gap-2 mt-4">
             <Button onClick={handleCopy} disabled={!transcript || isProcessing}><Copy className="mr-2" />Копировать</Button>
             <Button onClick={handleSave} disabled={!transcript || isProcessing} variant="outline"><Save className="mr-2" />Сохранить</Button>
+            <Button onClick={handleSendToEditor} disabled={!transcript || isProcessing} variant="secondary"><FileText className="mr-2" />Открыть в редакторе</Button>
+            <Button onClick={handleSendToTools} disabled={!transcript || isProcessing} variant="secondary"><Send className="mr-2" />Обработать</Button>
           </div>
         </CardContent>
       </Card>

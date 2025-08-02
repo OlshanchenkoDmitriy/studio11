@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
@@ -21,17 +22,20 @@ export default function EditorPage() {
   const [editorContent, setEditorContent] = useState('');
   const [fontSize, setFontSize] = useState(16);
   const { toast } = useToast();
+  const searchParams = useSearchParams();
 
   const activeNote = notes.find(note => note.id === activeNoteId);
 
   useEffect(() => {
-    if (notes.length > 0 && !activeNoteId) {
+    const noteIdFromParams = searchParams.get('noteId');
+    if (noteIdFromParams) {
+      setActiveNoteId(noteIdFromParams);
+    } else if (notes.length > 0 && !activeNoteId) {
       setActiveNoteId(notes.sort((a,b) => b.lastModified - a.lastModified)[0].id);
     } else if (notes.length === 0) {
       setActiveNoteId(null);
     }
-  }, [notes, activeNoteId]);
-
+  }, [notes, activeNoteId, searchParams]);
 
   useEffect(() => {
     const currentNote = notes.find(note => note.id === activeNoteId);
@@ -41,20 +45,19 @@ export default function EditorPage() {
 
   useEffect(() => {
     const handler = setTimeout(() => {
-        const currentNote = notes.find(note => note.id === activeNoteId);
-        if (currentNote && editorContent !== currentNote.content) {
-            setNotes(prevNotes => 
-              prevNotes.map(note =>
-                note.id === activeNoteId
-                  ? { ...note, content: editorContent, title: note.title || 'Новая заметка', lastModified: Date.now() }
-                  : note
-              )
-            );
-        }
+      if (activeNote && editorContent !== activeNote.content) {
+        setNotes(prevNotes => 
+          prevNotes.map(note =>
+            note.id === activeNoteId
+              ? { ...note, content: editorContent, title: note.title || 'Новая заметка', lastModified: Date.now() }
+              : note
+          )
+        );
+      }
     }, 500);
 
     return () => clearTimeout(handler);
-  }, [editorContent, activeNoteId, setNotes, notes]);
+  }, [editorContent, activeNoteId, setNotes, activeNote]);
 
 
   const createNewNote = () => {
