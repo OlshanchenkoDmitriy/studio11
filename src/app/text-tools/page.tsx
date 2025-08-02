@@ -103,7 +103,7 @@ export default function TextToolsPage() {
             <CardHeader>
               <CardTitle>Статистика</CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-4 text-sm">
+            <CardContent className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               <div><dt className="text-muted-foreground">Символы</dt><dd className="font-bold text-lg">{stats.characters}</dd></div>
               <div><dt className="text-muted-foreground">Слова</dt><dd className="font-bold text-lg">{stats.words}</dd></div>
             </CardContent>
