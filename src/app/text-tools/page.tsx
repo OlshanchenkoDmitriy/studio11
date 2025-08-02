@@ -35,14 +35,14 @@ export default function TextToolsPage() {
   };
   
   const transformations = [
-    { label: "Верхний регистр", action: () => setText(text.toUpperCase()), icon: CaseUpper },
-    { label: "Нижний регистр", action: () => setText(text.toLowerCase()), icon: CaseLower },
+    { label: "В. регистр", action: () => setText(text.toUpperCase()), icon: CaseUpper },
+    { label: "н. регистр", action: () => setText(text.toLowerCase()), icon: CaseLower },
     { label: "Заглавные", action: () => setText(text.replace(/\b\w/g, char => char.toUpperCase())), icon: CaseSensitive },
-    { label: "Пустые строки", action: () => setText(text.replace(/^\s*[\r\n]/gm, '')), icon: Pilcrow },
-    { label: "Лишние пробелы", action: () => setText(text.replace(/\s+/g, ' ').trim()), icon: Eraser },
-    { label: "Убрать цифры", action: () => setText(text.replace(/[0-9]/g, '')), icon: Hash },
-    { label: "Убрать символы", action: () => setText(text.replace(/[^a-zA-Z0-9а-яА-Я\s]/g, '')), icon: RemoveFormatting },
-    { label: "Убрать эмодзи", action: () => setText(text.replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g, '')), icon: Smile }
+    { label: "Строки", action: () => setText(text.replace(/^\s*[\r\n]/gm, '')), icon: Pilcrow },
+    { label: "Пробелы", action: () => setText(text.replace(/\s+/g, ' ').trim()), icon: Eraser },
+    { label: "Цифры", action: () => setText(text.replace(/[0-9]/g, '')), icon: Hash },
+    { label: "Символы", action: () => setText(text.replace(/[^a-zA-Z0-9а-яА-Я\s]/g, '')), icon: RemoveFormatting },
+    { label: "Эмодзи", action: () => setText(text.replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g, '')), icon: Smile }
   ];
 
 
