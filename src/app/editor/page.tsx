@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Copy, Trash2, PlusCircle, Save, Mic, MicOff, FontSize } from 'lucide-react';
+import { Copy, Trash2, PlusCircle, FontSize } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { LOCAL_STORAGE_NOTES_KEY } from '@/lib/constants';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -46,7 +47,7 @@ export default function EditorPage() {
     }, 500);
 
     return () => clearTimeout(handler);
-  }, [editorContent, activeNoteId, setNotes, notes, activeNote]);
+  }, [editorContent, activeNoteId, activeNote]);
 
 
   const createNewNote = () => {
@@ -98,7 +99,7 @@ export default function EditorPage() {
             <header className="p-4 border-b flex items-center justify-between gap-4">
               <input 
                 value={activeNote.title}
-                onChange={(e) => setNotes(notes.map(n => n.id === activeNoteId ? {...n, title: e.target.value} : n))}
+                onChange={(e) => setNotes(notes.map(n => n.id === activeNoteId ? {...n, title: e.target.value, lastModified: Date.now()} : n))}
                 className="text-2xl font-bold bg-transparent outline-none w-full"
               />
               <div className="flex items-center gap-2">
