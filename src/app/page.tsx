@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
 export default function Home() {
-  redirect('/text-tools');
+  redirect('/voice-input');
   return null;
 }

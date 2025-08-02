@@ -11,7 +11,6 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import {SpeechClient} from '@google-cloud/speech';
-import {defineFlow} from 'genkit';
 import wav from 'wav';
 import { promisify } from 'util';
 
@@ -30,7 +29,7 @@ export async function speechToText(input: SpeechToTextInput): Promise<SpeechToTe
   return speechToTextFlow(input);
 }
 
-const speechToTextFlow = defineFlow(
+const speechToTextFlow = ai.defineFlow(
   {
     name: 'speechToTextFlow',
     inputSchema: SpeechToTextInputSchema,
@@ -48,14 +47,16 @@ const speechToTextFlow = defineFlow(
     // We need to decode the wav to get the sample rate
     const reader = new wav.Reader();
     const buffer = Buffer.from(audioBytes, 'base64');
-    const readHeader = promisify(reader.on.bind(reader, 'format'));
-    reader.write(buffer);
-    const format = await readHeader() as any;
-
+    
+    const format = await new Promise((resolve, reject) => {
+      reader.on('format', resolve);
+      reader.on('error', reject);
+      reader.write(buffer);
+    });
 
     const config = {
       encoding: 'LINEAR16' as const,
-      sampleRateHertz: format.sampleRate,
+      sampleRateHertz: (format as any).sampleRate,
       languageCode: 'ru-RU',
       alternativeLanguageCodes: ['en-US'],
       model: 'telephony',
