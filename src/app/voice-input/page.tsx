@@ -8,12 +8,16 @@ import { useToast } from '@/hooks/use-toast';
 import { Mic, MicOff, Copy, Save } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { LOCAL_STORAGE_HISTORY_KEY } from '@/lib/constants';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 
 type HistoryItem = { content: string; date: string };
+type Language = 'ru-RU' | 'en-US';
 
 export default function VoiceInputPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [transcript, setTranscript] = useState('');
+  const [language, setLanguage] = useState<Language>('ru-RU');
   const [history, setHistory] = useLocalStorage<HistoryItem[]>(LOCAL_STORAGE_HISTORY_KEY, []);
   const { toast } = useToast();
 
@@ -33,7 +37,7 @@ export default function VoiceInputPage() {
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.lang = 'ru-RU';
+    recognition.lang = language;
 
     recognition.onresult = (event) => {
       let interimTranscript = '';
@@ -58,17 +62,20 @@ export default function VoiceInputPage() {
     };
     
     recognition.onend = () => {
-      if (isRecording) {
-        recognition.start(); // Restart if it stops unexpectedly
+      // The onend event can fire for various reasons. 
+      // We only want to restart it if we are still in the "isRecording" state.
+      if (recognitionRef.current && isRecording) {
+        recognition.start();
       }
     };
     
     recognitionRef.current = recognition;
 
+    // Cleanup function to stop recognition when component unmounts or language changes
     return () => {
-      recognition.stop();
+      recognitionRef.current?.stop();
     };
-  }, [toast, isRecording]);
+  }, [toast, language, isRecording]);
 
   const toggleRecording = () => {
     if (isRecording) {
@@ -115,17 +122,34 @@ export default function VoiceInputPage() {
       </header>
       
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
+        <CardHeader>
+           <div>
             <CardTitle>Транскрипция</CardTitle>
             <CardDescription>
               {isRecording ? "Идет запись..." : "Нажмите, чтобы начать запись"}
             </CardDescription>
           </div>
-          <Button onClick={toggleRecording} size="lg" className="w-32">
-            {isRecording ? <MicOff className="mr-2" /> : <Mic className="mr-2" />}
-            {isRecording ? 'Стоп' : 'Старт'}
-          </Button>
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <RadioGroup
+              defaultValue="ru-RU"
+              onValueChange={(value: Language) => setLanguage(value)}
+              className="flex items-center gap-4"
+              disabled={isRecording}
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="ru-RU" id="ru-RU" />
+                <Label htmlFor="ru-RU">Русский</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="en-US" id="en-US" />
+                <Label htmlFor="en-US">English</Label>
+              </div>
+            </RadioGroup>
+            <Button onClick={toggleRecording} size="lg" className="w-32">
+              {isRecording ? <MicOff className="mr-2" /> : <Mic className="mr-2" />}
+              {isRecording ? 'Стоп' : 'Старт'}
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           <Textarea
