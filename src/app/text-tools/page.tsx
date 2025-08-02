@@ -27,8 +27,10 @@ export default function TextToolsPage() {
   }, [text]);
 
   const handleCopy = useCallback(() => {
-    navigator.clipboard.writeText(text);
-    toast({ title: "Текст скопирован" });
+    if(text) {
+      navigator.clipboard.writeText(text);
+      toast({ title: "Текст скопирован" });
+    }
   }, [text, toast]);
 
   const handleClear = () => setText('');
@@ -39,8 +41,10 @@ export default function TextToolsPage() {
   };
 
   const removeChar = (char: string) => {
-    // Use a regex with the 'g' flag to replace all occurrences
-    const regex = new RegExp(`\\${char}`, 'g');
+    // Use a regex with the 'g' flag to replace all occurrences.
+    // We need to escape special regex characters.
+    const escapedChar = char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(escapedChar, 'g');
     setText(prev => prev.replace(regex, ''));
   };
   
@@ -70,6 +74,24 @@ export default function TextToolsPage() {
             onChange={(e) => setText(e.target.value)}
             className="min-h-[400px] text-base"
           />
+          {specialChars.length > 0 && (
+            <Card>
+              <CardHeader className="py-4">
+                  <CardTitle className="text-base">Удаление спец. символов</CardTitle>
+                  <CardDescription className="text-xs">Нажмите на символ, чтобы удалить его из всего текста.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                  <div className="flex flex-wrap gap-2">
+                    {specialChars.map(char => (
+                        <Button key={char} onClick={() => removeChar(char)} variant="secondary" className="font-mono text-lg p-2 h-auto">
+                            {char}
+                            <X className="ml-2 h-4 w-4"/>
+                        </Button>
+                    ))}
+                  </div>
+              </CardContent>
+            </Card>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button onClick={handleCopy}><Copy className="mr-2" />Копировать</Button>
             <Button onClick={handleClear} variant="destructive"><Trash2 className="mr-2" />Очистить</Button>
@@ -119,26 +141,6 @@ export default function TextToolsPage() {
             ))}
         </CardContent>
       </Card>
-
-      {specialChars.length > 0 && (
-        <Card>
-          <CardHeader>
-              <CardTitle>Удаление спец. символов</CardTitle>
-              <CardDescription>Нажмите на символ, чтобы удалить его из всего текста.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-              {specialChars.map(char => (
-                  <Button key={char} onClick={() => removeChar(char)} variant="secondary" className="font-mono text-lg p-2 h-auto">
-                      {char}
-                      <X className="ml-2 h-4 w-4"/>
-                  </Button>
-              ))}
-          </CardContent>
-        </Card>
-      )}
-
     </div>
   );
 }
-
-
