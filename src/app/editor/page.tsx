@@ -31,23 +31,25 @@ export default function EditorPage() {
   }, [notes, activeNoteId]);
   
   useEffect(() => {
-    setEditorContent(activeNote?.content || '');
-  }, [activeNote]);
+    const currentNote = notes.find(note => note.id === activeNoteId);
+    setEditorContent(currentNote?.content || '');
+  }, [activeNoteId, notes]);
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      if (activeNote && editorContent !== activeNote.content) {
-        const updatedNotes = notes.map(note =>
-          note.id === activeNoteId
-            ? { ...note, content: editorContent, lastModified: Date.now() }
-            : note
-        );
-        setNotes(updatedNotes);
-      }
+        const currentNote = notes.find(note => note.id === activeNoteId);
+        if (currentNote && editorContent !== currentNote.content) {
+            const updatedNotes = notes.map(note =>
+              note.id === activeNoteId
+                ? { ...note, content: editorContent, lastModified: Date.now() }
+                : note
+            );
+            setNotes(updatedNotes);
+        }
     }, 500);
 
     return () => clearTimeout(handler);
-  }, [editorContent, activeNoteId, activeNote]);
+  }, [editorContent, activeNoteId]);
 
 
   const createNewNote = () => {
