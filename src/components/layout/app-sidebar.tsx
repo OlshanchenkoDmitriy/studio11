@@ -9,25 +9,11 @@ import {
   SidebarMenuButton,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import {
-  FileText,
-  History,
-  Mic,
-  Music,
-  Wrench,
-  PanelLeft,
-} from "lucide-react";
+import { PanelLeft } from "lucide-react";
 import { Logo } from "@/components/icons/logo";
 import Link from "next/link";
 import { useSidebar } from "@/components/ui/sidebar";
-
-const navItems = [
-  { href: "/text-tools", icon: Wrench, label: "Инструменты", tooltip: "Инструменты" },
-  { href: "/voice-input", icon: Mic, label: "Голосовой ввод", tooltip: "Голосовой ввод" },
-  { href: "/editor", icon: FileText, label: "Редактор", tooltip: "Редактор" },
-  { href: "/history", icon: History, label: "История", tooltip: "История" },
-  { href: "/suno-editor", icon: Music, label: "Suno Editor", tooltip: "Suno Editor" },
-];
+import { navItems } from "@/lib/nav-items";
 
 export function AppSidebar() {
   const pathname = usePathname();
