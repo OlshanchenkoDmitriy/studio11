@@ -1,3 +1,4 @@
+
 import { FileText, History, Mic, Music, Wrench } from "lucide-react";
 
 export const navItems = [
