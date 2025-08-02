@@ -67,7 +67,7 @@ export default function TextToolsPage() {
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2 space-y-4">
+        <div className="md:col-span-2 flex flex-col space-y-4">
           <Textarea
             placeholder="Вставьте ваш текст сюда..."
             value={text}
