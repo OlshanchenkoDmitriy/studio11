@@ -13,8 +13,10 @@ import { Slider } from '@/components/ui/slider';
 
 type Note = { id: string; title: string; content: string; lastModified: number };
 
+const initialNotes: Note[] = [];
+
 export default function EditorPage() {
-  const [notes, setNotes] = useLocalStorage<Note[]>(LOCAL_STORAGE_NOTES_KEY, []);
+  const [notes, setNotes] = useLocalStorage<Note[]>(LOCAL_STORAGE_NOTES_KEY, initialNotes);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   const [editorContent, setEditorContent] = useState('');
   const [fontSize, setFontSize] = useState(16);
@@ -24,21 +26,21 @@ export default function EditorPage() {
 
   useEffect(() => {
     if (notes.length > 0 && !activeNoteId) {
-      // Find the most recently modified note and set it as active
       setActiveNoteId(notes.sort((a,b) => b.lastModified - a.lastModified)[0].id);
     } else if (notes.length === 0) {
       setActiveNoteId(null);
     }
   }, [notes, activeNoteId]);
 
+
   useEffect(() => {
     const currentNote = notes.find(note => note.id === activeNoteId);
     setEditorContent(currentNote?.content || '');
   }, [activeNoteId, notes]);
 
+
   useEffect(() => {
     const handler = setTimeout(() => {
-        // Only update if there's an active note and the content has actually changed
         const currentNote = notes.find(note => note.id === activeNoteId);
         if (currentNote && editorContent !== currentNote.content) {
             setNotes(prevNotes => 
@@ -52,8 +54,7 @@ export default function EditorPage() {
     }, 500);
 
     return () => clearTimeout(handler);
-  // This useEffect should ONLY depend on the content being edited and the active note ID.
-  }, [editorContent, activeNoteId]);
+  }, [editorContent, activeNoteId, setNotes, notes]);
 
 
   const createNewNote = () => {
