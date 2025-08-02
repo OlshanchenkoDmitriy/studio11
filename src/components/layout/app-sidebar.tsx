@@ -22,11 +22,11 @@ import Link from "next/link";
 import { useSidebar } from "@/components/ui/sidebar";
 
 const navItems = [
-  { href: "/text-tools", icon: Wrench, label: "TextTools", tooltip: "Инструменты" },
+  { href: "/text-tools", icon: Wrench, label: "Инструменты", tooltip: "Инструменты" },
   { href: "/voice-input", icon: Mic, label: "Голосовой ввод", tooltip: "Голосовой ввод" },
-  { href: "/editor", icon: FileText, label: "Editor", tooltip: "Редактор" },
+  { href: "/editor", icon: FileText, label: "Редактор", tooltip: "Редактор" },
   { href: "/history", icon: History, label: "История", tooltip: "История" },
-  { href: "/suno-editor", icon: Music, label: "SunoEditor", tooltip: "SunoEditor" },
+  { href: "/suno-editor", icon: Music, label: "Suno Editor", tooltip: "Suno Editor" },
 ];
 
 export function AppSidebar() {
