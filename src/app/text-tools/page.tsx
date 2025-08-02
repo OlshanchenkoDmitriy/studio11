@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
@@ -6,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Copy, Trash2, CaseUpper, CaseLower, CaseSensitive, Pilcrow, Eraser, Search, Replace, Smile, RemoveFormatting, Hash } from 'lucide-react';
+import { Copy, Trash2, CaseUpper, CaseLower, CaseSensitive, Pilcrow, Eraser, Search, Replace, Smile, Hash, X } from 'lucide-react';
 
 export default function TextToolsPage() {
   const [text, setText] = useState('');
@@ -22,6 +23,11 @@ export default function TextToolsPage() {
     return { characters, words, sentences, readingTime };
   }, [text]);
 
+  const specialChars = useMemo(() => {
+    const chars = text.match(/[^a-zA-Z0-9а-яА-Я\s]/g) || [];
+    return [...new Set(chars)].sort();
+  }, [text]);
+
   const handleCopy = useCallback(() => {
     navigator.clipboard.writeText(text);
     toast({ title: "Текст скопирован" });
@@ -33,15 +39,20 @@ export default function TextToolsPage() {
       setText(text.replaceAll(findText, replaceText));
     }
   };
+
+  const removeChar = (char: string) => {
+    // Use a regex with the 'g' flag to replace all occurrences
+    const regex = new RegExp(`\\${char}`, 'g');
+    setText(prev => prev.replace(regex, ''));
+  };
   
   const transformations = [
-    { label: "В. регистр", action: () => setText(text.toUpperCase()), icon: CaseUpper },
+    { label: "В. РЕГИСТР", action: () => setText(text.toUpperCase()), icon: CaseUpper },
     { label: "н. регистр", action: () => setText(text.toLowerCase()), icon: CaseLower },
     { label: "Заглавные", action: () => setText(text.replace(/\b\w/g, char => char.toUpperCase())), icon: CaseSensitive },
     { label: "Строки", action: () => setText(text.replace(/^\s*[\r\n]/gm, '')), icon: Pilcrow },
     { label: "Пробелы", action: () => setText(text.replace(/\s+/g, ' ').trim()), icon: Eraser },
     { label: "Цифры", action: () => setText(text.replace(/[0-9]/g, '')), icon: Hash },
-    { label: "Символы", action: () => setText(text.replace(/[^a-zA-Z0-9а-яА-Я\s]/g, '')), icon: RemoveFormatting },
     { label: "Эмодзи", action: () => setText(text.replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g, '')), icon: Smile }
   ];
 
@@ -103,9 +114,9 @@ export default function TextToolsPage() {
             <CardTitle>Форматирование и очистка</CardTitle>
             <CardDescription>Примените быстрые преобразования к вашему тексту.</CardDescription>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <CardContent className="flex flex-wrap gap-2">
             {transformations.map(t => (
-                <Button key={t.label} onClick={t.action} variant="outline" className="justify-start text-left">
+                <Button key={t.label} onClick={t.action} variant="outline">
                     {t.icon && <t.icon className="mr-2 h-4 w-4"/>}
                     {t.label}
                 </Button>
@@ -113,6 +124,24 @@ export default function TextToolsPage() {
         </CardContent>
       </Card>
 
+      {specialChars.length > 0 && (
+        <Card>
+          <CardHeader>
+              <CardTitle>Удаление спец. символов</CardTitle>
+              <CardDescription>Нажмите на символ, чтобы удалить его из всего текста.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+              {specialChars.map(char => (
+                  <Button key={char} onClick={() => removeChar(char)} variant="secondary" className="font-mono text-lg p-2 h-auto">
+                      {char}
+                      <X className="ml-2 h-4 w-4"/>
+                  </Button>
+              ))}
+          </CardContent>
+        </Card>
+      )}
+
     </div>
   );
 }
+
