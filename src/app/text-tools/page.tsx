@@ -18,9 +18,7 @@ export default function TextToolsPage() {
   const stats = useMemo(() => {
     const characters = text.length;
     const words = text.trim().split(/\s+/).filter(Boolean).length;
-    const sentences = text.split(/[.!?]+/).filter(Boolean).length;
-    const readingTime = Math.ceil(words / 225); // Average reading speed
-    return { characters, words, sentences, readingTime };
+    return { characters, words };
   }, [text]);
 
   const specialChars = useMemo(() => {
@@ -86,8 +84,6 @@ export default function TextToolsPage() {
             <CardContent className="grid grid-cols-2 gap-4 text-sm">
               <div><dt className="text-muted-foreground">Символы</dt><dd className="font-bold text-lg">{stats.characters}</dd></div>
               <div><dt className="text-muted-foreground">Слова</dt><dd className="font-bold text-lg">{stats.words}</dd></div>
-              <div><dt className="text-muted-foreground">Предложения</dt><dd className="font-bold text-lg">{stats.sentences}</dd></div>
-              <div><dt className="text-muted-foreground">Чтение</dt><dd className="font-bold text-lg">~{stats.readingTime} мин.</dd></div>
             </CardContent>
           </Card>
           <Card>
@@ -144,4 +140,5 @@ export default function TextToolsPage() {
     </div>
   );
 }
+
 
