@@ -1,0 +1,140 @@
+"use client";
+
+import { useState, useEffect, useCallback } from 'react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { Copy, Trash2, PlusCircle, Save, Mic, MicOff, FontSize } from 'lucide-react';
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import { LOCAL_STORAGE_NOTES_KEY } from '@/lib/constants';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Slider } from '@/components/ui/slider';
+
+type Note = { id: string; title: string; content: string; lastModified: number };
+
+export default function EditorPage() {
+  const [notes, setNotes] = useLocalStorage<Note[]>(LOCAL_STORAGE_NOTES_KEY, []);
+  const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
+  const [editorContent, setEditorContent] = useState('');
+  const [fontSize, setFontSize] = useState(16);
+  const { toast } = useToast();
+
+  const activeNote = notes.find(note => note.id === activeNoteId);
+
+  useEffect(() => {
+    if (notes.length > 0 && !activeNoteId) {
+      setActiveNoteId(notes.sort((a,b) => b.lastModified - a.lastModified)[0].id);
+    } else if (notes.length === 0) {
+      setActiveNoteId(null);
+    }
+  }, [notes, activeNoteId]);
+  
+  useEffect(() => {
+    setEditorContent(activeNote?.content || '');
+  }, [activeNote]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      if (activeNote && editorContent !== activeNote.content) {
+        const updatedNotes = notes.map(note =>
+          note.id === activeNoteId
+            ? { ...note, content: editorContent, lastModified: Date.now() }
+            : note
+        );
+        setNotes(updatedNotes);
+      }
+    }, 500);
+
+    return () => clearTimeout(handler);
+  }, [editorContent, activeNoteId, setNotes, notes, activeNote]);
+
+
+  const createNewNote = () => {
+    const newNote: Note = {
+      id: crypto.randomUUID(),
+      title: 'Новая заметка',
+      content: '',
+      lastModified: Date.now()
+    };
+    setNotes([newNote, ...notes]);
+    setActiveNoteId(newNote.id);
+  };
+
+  const deleteNote = (noteId: string) => {
+    setNotes(notes.filter(note => note.id !== noteId));
+    if (activeNoteId === noteId) {
+      setActiveNoteId(notes.length > 1 ? notes.filter(note => note.id !== noteId)[0].id : null);
+    }
+  };
+
+  const handleCopy = useCallback(() => {
+    if(editorContent) {
+      navigator.clipboard.writeText(editorContent);
+      toast({ title: "Текст заметки скопирован" });
+    }
+  }, [editorContent, toast]);
+
+  return (
+    <div className="flex h-[calc(100vh-4rem)]">
+      <aside className="w-64 border-r bg-card p-2 flex flex-col">
+        <div className="p-2 flex justify-between items-center">
+            <h2 className="text-lg font-semibold">Заметки</h2>
+            <Button variant="ghost" size="icon" onClick={createNewNote}><PlusCircle className="h-5 w-5"/></Button>
+        </div>
+        <ScrollArea className="flex-1">
+          {notes.sort((a,b) => b.lastModified - a.lastModified).map(note => (
+            <div key={note.id} className={`p-2 rounded-md cursor-pointer hover:bg-secondary ${activeNoteId === note.id ? 'bg-secondary' : ''}`}
+              onClick={() => setActiveNoteId(note.id)}>
+              <h3 className="font-medium truncate">{note.title || "Без названия"}</h3>
+              <p className="text-xs text-muted-foreground truncate">{note.content.substring(0, 40) || 'Пустая заметка'}</p>
+            </div>
+          ))}
+        </ScrollArea>
+      </aside>
+
+      <main className="flex-1 flex flex-col">
+        {activeNote ? (
+          <>
+            <header className="p-4 border-b flex items-center justify-between gap-4">
+              <input 
+                value={activeNote.title}
+                onChange={(e) => setNotes(notes.map(n => n.id === activeNoteId ? {...n, title: e.target.value} : n))}
+                className="text-2xl font-bold bg-transparent outline-none w-full"
+              />
+              <div className="flex items-center gap-2">
+                 <Button variant="ghost" size="icon" onClick={handleCopy}><Copy/></Button>
+                 <Button variant="ghost" size="icon" onClick={() => deleteNote(activeNote.id)}><Trash2/></Button>
+              </div>
+            </header>
+            <div className="p-4 flex-1 relative">
+                <Textarea
+                    placeholder="Начните писать..."
+                    value={editorContent}
+                    onChange={e => setEditorContent(e.target.value)}
+                    className="w-full h-full resize-none border-0 focus-visible:ring-0 p-0 text-base"
+                    style={{ fontSize: `${fontSize}px` }}
+                />
+            </div>
+            <footer className="p-4 border-t flex items-center gap-4">
+                <FontSize />
+                <Slider 
+                    defaultValue={[16]} 
+                    max={32} 
+                    min={12} 
+                    step={1} 
+                    onValueChange={(value) => setFontSize(value[0])}
+                    className="w-48"
+                />
+            </footer>
+          </>
+        ) : (
+          <div className="flex flex-col items-center justify-center h-full text-center">
+            <h2 className="text-2xl font-semibold">Выберите заметку или создайте новую</h2>
+            <p className="text-muted-foreground">Начните свой творческий процесс.</p>
+            <Button onClick={createNewNote} className="mt-4"><PlusCircle className="mr-2"/>Создать заметку</Button>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
