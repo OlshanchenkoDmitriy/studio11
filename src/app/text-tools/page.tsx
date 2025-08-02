@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Copy, Trash2, CaseUpper, CaseLower, CaseSensitive, Pilcrow, Eraser, Search, Replace, Sigma, SmileOff, RemoveFormatting, Hash } from 'lucide-react';
+import { Copy, Trash2, CaseUpper, CaseLower, CaseSensitive, Pilcrow, Eraser, Search, Replace, Sigma, Smile, RemoveFormatting, Hash } from 'lucide-react';
 
 export default function TextToolsPage() {
   const [text, setText] = useState('');
@@ -35,14 +35,14 @@ export default function TextToolsPage() {
   };
   
   const transformations = [
-    { label: "Все заглавные", action: () => setText(text.toUpperCase()), icon: CaseUpper },
-    { label: "Все строчные", action: () => setText(text.toLowerCase()), icon: CaseLower },
-    { label: "Заглавные буквы", action: () => setText(text.replace(/\b\w/g, char => char.toUpperCase())), icon: CaseSensitive },
+    { label: "Верхний регистр", action: () => setText(text.toUpperCase()), icon: CaseUpper },
+    { label: "Нижний регистр", action: () => setText(text.toLowerCase()), icon: CaseLower },
+    { label: "Заглавные", action: () => setText(text.replace(/\b\w/g, char => char.toUpperCase())), icon: CaseSensitive },
     { label: "Пустые строки", action: () => setText(text.replace(/^\s*[\r\n]/gm, '')), icon: Pilcrow },
     { label: "Лишние пробелы", action: () => setText(text.replace(/\s+/g, ' ').trim()), icon: Eraser },
     { label: "Убрать цифры", action: () => setText(text.replace(/[0-9]/g, '')), icon: Hash },
-    { label: "Спец. символы", action: () => setText(text.replace(/[^a-zA-Z0-9а-яА-Я\s]/g, '')), icon: RemoveFormatting },
-    { label: "Убрать эмодзи", action: () => setText(text.replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g, '')), icon: SmileOff }
+    { label: "Убрать символы", action: () => setText(text.replace(/[^a-zA-Z0-9а-яА-Я\s]/g, '')), icon: RemoveFormatting },
+    { label: "Убрать эмодзи", action: () => setText(text.replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g, '')), icon: Smile }
   ];
 
 
