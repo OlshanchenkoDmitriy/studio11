@@ -53,7 +53,6 @@ export default function EditorPage() {
 
     return () => clearTimeout(handler);
   // This useEffect should ONLY depend on the content being edited and the active note ID.
-  // notes and setNotes were causing the infinite loop.
   }, [editorContent, activeNoteId]);
 
 
