@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Copy, Trash2, CaseUpper, CaseLower, CaseSensitive, Pilcrow, Eraser, Search, Replace, Sigma, Smile, RemoveFormatting, Hash } from 'lucide-react';
+import { Copy, Trash2, CaseUpper, CaseLower, CaseSensitive, Pilcrow, Eraser, Search, Replace, Smile, RemoveFormatting, Hash } from 'lucide-react';
 
 export default function TextToolsPage() {
   const [text, setText] = useState('');
