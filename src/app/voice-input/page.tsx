@@ -1,11 +1,11 @@
 
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Mic, MicOff, Copy, Save, Loader, Send, FileText } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
@@ -19,7 +19,7 @@ export default function VoiceInputPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [transcript, setTranscript] = useState('');
-  const [history, setHistory] = useLocalStorage<HistoryItem[]>(LOCAL_STORAGE_HISTORY_KEY, []);
+  const [, setHistory] = useLocalStorage<HistoryItem[]>(LOCAL_STORAGE_HISTORY_KEY, []);
   const [, setNotes] = useLocalStorage<Note[]>(LOCAL_STORAGE_NOTES_KEY, []);
   const { toast } = useToast();
   const router = useRouter();
@@ -122,43 +122,57 @@ export default function VoiceInputPage() {
   }, [transcript, router]);
 
   return (
-    <div className="container mx-auto grid gap-8">
-      <header>
-        <h1 className="text-3xl font-bold">Голосовой ввод</h1>
-        <p className="text-muted-foreground">Преобразуйте вашу речь в текст в реальном времени с поддержкой русского и английского языков.</p>
+    <div className="container mx-auto flex flex-col items-center justify-center gap-8 text-center">
+      <header className="flex flex-col items-center gap-2 pt-8">
+        <h1 className="text-4xl font-bold tracking-tight lg:text-5xl">
+          Голосовой ввод
+        </h1>
+        <p className="max-w-2xl text-muted-foreground">
+          Нажмите на кнопку и начните говорить. Ваша речь будет преобразована в текст с поддержкой русского и английского языков.
+        </p>
       </header>
-      
-      <Card>
-        <CardHeader>
-           <div>
-            <CardTitle>Транскрипция</CardTitle>
-            <CardDescription>
-              {isRecording ? "Идет запись..." : isProcessing ? "Обработка..." : "Нажмите, чтобы начать запись"}
-            </CardDescription>
-          </div>
-          <div className="flex flex-col sm:flex-row items-center gap-4">
-            <Button onClick={toggleRecording} size="lg" className="w-32" disabled={isProcessing}>
-              {isProcessing ? <Loader className="animate-spin" /> : isRecording ? <MicOff className="mr-2" /> : <Mic className="mr-2" />}
-              {isProcessing ? '...' : isRecording ? 'Стоп' : 'Старт'}
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            placeholder="Здесь появится распознанный текст..."
-            value={transcript}
-            readOnly={isProcessing || isRecording}
-            onChange={(e) => setTranscript(e.target.value)}
-            className="min-h-[300px] text-base bg-secondary/30"
-          />
-          <div className="flex flex-wrap gap-2 mt-4">
+
+      <div className="w-full max-w-2xl space-y-6">
+        <Button 
+          onClick={toggleRecording} 
+          size="lg" 
+          className="w-24 h-24 rounded-full shadow-lg data-[recording=true]:bg-destructive"
+          disabled={isProcessing}
+          data-recording={isRecording}
+        >
+          {isProcessing 
+            ? <Loader className="animate-spin h-10 w-10" /> 
+            : <Mic className="h-10 w-10" />
+          }
+        </Button>
+
+        <Card className="text-left">
+          <CardContent className="p-4">
+            <Textarea
+              placeholder={
+                isRecording 
+                ? "Идет запись..." 
+                : isProcessing 
+                ? "Обработка аудио..." 
+                : "Здесь появится распознанный текст..."
+              }
+              value={transcript}
+              readOnly={isProcessing || isRecording}
+              onChange={(e) => setTranscript(e.target.value)}
+              className="min-h-[200px] text-base border-0 focus-visible:ring-0 resize-none p-0 bg-transparent"
+            />
+          </CardContent>
+        </Card>
+
+        {transcript && (
+          <div className="flex flex-wrap gap-2 justify-center">
             <Button onClick={handleCopy} disabled={!transcript || isProcessing}><Copy className="mr-2" />Копировать</Button>
             <Button onClick={handleSave} disabled={!transcript || isProcessing} variant="outline"><Save className="mr-2" />Сохранить</Button>
             <Button onClick={handleSendToEditor} disabled={!transcript || isProcessing} variant="secondary"><FileText className="mr-2" />Открыть в редакторе</Button>
             <Button onClick={handleSendToTools} disabled={!transcript || isProcessing} variant="secondary"><Send className="mr-2" />Обработать</Button>
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </div>
     </div>
   );
 }
