@@ -88,7 +88,7 @@ export default function EditorPage() {
   }, [editorContent, toast]);
 
   return (
-    <div className="flex h-[calc(100vh-4rem)]">
+    <div className="flex h-[calc(100vh-6rem)]">
       <aside className="w-64 border-r bg-card p-2 flex flex-col">
         <div className="p-2 flex justify-between items-center">
             <h2 className="text-lg font-semibold">Заметки</h2>

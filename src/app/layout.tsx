@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
-import { AppSidebar } from '@/components/layout/app-sidebar';
 import { Toaster } from '@/components/ui/toaster';
+import { AppHeader } from '@/components/layout/app-header';
 
 export const metadata: Metadata = {
   title: 'LinguaScribe',
@@ -30,14 +29,12 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <SidebarProvider>
-          <AppSidebar />
-          <SidebarInset>
-            <div className="p-4 sm:p-6 lg:p-8 h-full overflow-y-auto">
-              {children}
-            </div>
-          </SidebarInset>
-        </SidebarProvider>
+        <div className="flex flex-col min-h-screen">
+          <AppHeader />
+          <main className="flex-1 p-4 sm:p-6 lg:p-8">
+            {children}
+          </main>
+        </div>
         <Toaster />
       </body>
     </html>
