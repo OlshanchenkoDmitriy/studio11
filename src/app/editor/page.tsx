@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Copy, Trash2, PlusCircle, FontSize } from 'lucide-react';
+import { Copy, Trash2, PlusCircle, ALargeSmall } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { LOCAL_STORAGE_NOTES_KEY } from '@/lib/constants';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -129,7 +129,7 @@ export default function EditorPage() {
                 />
             </div>
             <footer className="p-4 border-t flex items-center gap-4">
-                <FontSize />
+                <ALargeSmall />
                 <Slider
                     defaultValue={[16]}
                     max={32}
